@@ -7,10 +7,6 @@
 
 #include <unordered_map>
 
-//Might later think about how to make Server to be a reusable library utility with 
-//the options to overload functions like simulate(), while read() and write() and so on
-//remain the same or something.
-
 class Server {
 	private:
 		Address serverAddr;
