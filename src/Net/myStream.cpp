@@ -1,4 +1,4 @@
-#include "myStream.hpp"
+#include "../../include/Net/myStream.hpp"
 #include <cstring>
 #include <assert.h>
 

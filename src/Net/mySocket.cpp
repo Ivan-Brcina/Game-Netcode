@@ -1,9 +1,7 @@
-#include "myPacket.hpp"
-#include "mySocket.hpp"
+#include "../../include/Net/myPacket.hpp"
+#include "../../include/Net/mySocket.hpp"
 #include <system_error>
 #include <errno.h>
-#include <fcntl.h>
-#include <arpa/inet.h>
 
 Address::Address(unsigned char a, 
 				unsigned char b, 
@@ -38,46 +36,62 @@ void Address::setAddress(sockaddr_in& sockAddress) {
 }
 
 void Socket::open() {
+	#if PLATFORM == PLATFORM_WIN
+
+	WSADATA WsaData;
+	int rc = WSAStartup(MAKEWORD(2,2), &WsaData);
+
+	if (rc != NO_ERROR)
+		throw std::system_error(rc, std::system_category(), "WSAStartup");
+
+	#endif
+
 	fd_ = socket(AF_INET, SOCK_DGRAM, 0);
-	if (fd_ < 0)
-		throw std::system_error();
+	if (fd_ == INVALID_SOCK)
+		throw std::system_error(rc, std::system_category(), "socket()");
 }
 
 void Socket::bind(Address& address) {
 	int status; 
-	status = ::bind(fd_,
-							  (struct sockaddr*)address.getAddress(),
-								 sizeof (sockaddr_in)
-							 );
+	status = ::bind(fd_, (struct sockaddr*)address.getAddress(), sizeof (sockaddr_in));
 
-	if (status < 0) {
+	if (status < 0)
 		throw std::system_error();
-	}
 }
 
 bool Socket::isOpen() const {return fd_ > 0;}
 
 void Socket::setNonBlocking(bool nonBlock) {
 	int setValue = (nonBlock) ? 1 : 0;
-	if (fcntl(fd_,F_SETFL, O_NONBLOCK, setValue) == -1) {
-		throw std::system_error();
-	}
-
+	#if PLATFORM == PLATFORM_WIN
+		DWORD dword = setValue;
+		if(ioctlsocket(fd_, FIONBIO, &dword) != 0)
+			throw std::system_error();
+	#else
+		if (fcntl(fd_,F_SETFL, O_NONBLOCK, setValue) == -1) {
+			throw std::system_error();
+		}
+	#endif
 }
 
-void Socket::close() {::close(fd_);}
+void Socket::close() {
+	#if PLATFORM == PLATFORM_WIN
+		WSACleanup();
+		closesocket(fd_);
+	#else
+		::close(fd_);
+	#endif
+}
 
-void Socket::send(Address* destination_addr,
-									Buffer& buffer) 
-{
+void Socket::send(Address* destination_addr, Buffer& buffer) {
 
-	int sentBytes = sendto(this->fd_,
-											 buffer.getData(),
-											 buffer.getSize(),
-											 0,
-											 (struct sockaddr*)destination_addr->getAddress(),
-											 sizeof(sockaddr_in)
-											 );
+	int sentBytes = sendto( this->fd_,
+							buffer.getData(),
+							buffer.getSize(),
+							0,
+							(struct sockaddr*)destination_addr->getAddress(),
+							sizeof(sockaddr_in)
+							);
 
 	if(sentBytes < 0) {
 		throw std::system_error();
@@ -88,12 +102,10 @@ void Socket::send(Address* destination_addr,
 	}
 
 	buffer.reset();
-
 }
 
 //This is missing a receivedBytes == 0 for a graceful close.
-void Socket::receive(Address* source_addr,
-								 Buffer& buffer) {
+void Socket::receive(Address* source_addr, Buffer& buffer) {
 
 	if(buffer.index_ > 0) {
 		std::runtime_error("ReadBuffer should be reset but isn't");
@@ -103,20 +115,25 @@ void Socket::receive(Address* source_addr,
 	socklen_t sourceSize = sizeof (sourceAddr);
 
 	int receivedBytes = recvfrom(this->fd_,
-															 buffer.getData(),
-															 buffer.getMaxSize(),
-															 0,
-															 (struct sockaddr*)&sourceAddr,
-															 &sourceSize
-															 );
+								buffer.getData(),
+								buffer.getMaxSize(),
+								0,
+								(struct sockaddr*)&sourceAddr,
+								&sourceSize
+								);
 
 	if(receivedBytes < 0) {
-		if(errno == EWOULDBLOCK) {
-			buffer.reset();
+		int err = getLastError();
+		buffer.reset();//Potentially wrong
+		if(wouldBlock(err)) {
 			throw true;
 		}
-		else
-			throw std::system_error();
+		#if PLATFORM == PLATFORM_WIN
+			if(err == WSAECONNRESET) //A windows quirk with udp and icmp respond from an earlier send
+				throw true;
+		#endif
+
+			throw std::system_error(err, std::system_category(), "recvfrom()");
 	}
 
 	if(source_addr != nullptr) {

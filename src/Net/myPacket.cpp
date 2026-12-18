@@ -1,5 +1,5 @@
-#include "myPacket.hpp"
-#include "mySerialization.hpp"
+#include "../../include/Net/myPacket.hpp"
+#include "../../include/Net/mySerialization.hpp"
 #include <iostream>
 
 // PacketPosition::PacketPosition(glm::vec3& pos, glm::vec3& front) : Packet(packetTypeEnum::POSITION_PACKET),

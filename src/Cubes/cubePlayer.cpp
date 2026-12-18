@@ -1,4 +1,4 @@
-#include "cubePlayer.hpp"
+#include "../../include/Cubes/cubePlayer.hpp"
 
 //Horrible but I want to speed this up
 //0 1 2 3 -> up left down right
@@ -8,12 +8,13 @@ void Player::updatePosition(std::vector<bool>& inputs) {
 	float unit = 3.0f;
 	float deltaS = unit * deltaTime;
 
-	if(inputs[0]) 
+	if(inputs[0]) //UP
 		position_ += glm::vec2(0.0f,deltaS);
-	if(inputs[1])
+	if(inputs[1]) //LEFT
 		position_ += glm::vec2(-deltaS,0.0f);
 	if(inputs[2])
 		position_ += glm::vec2(0.0f,-deltaS);
+
 	if(inputs[3])
 		position_ += glm::vec2(deltaS,0.0f);
 }

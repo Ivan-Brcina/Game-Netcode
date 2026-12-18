@@ -1,4 +1,4 @@
-#include "mesh.hpp"
+#include "../../include/Rendering/mesh.hpp"
 #include <glm/gtc/type_ptr.hpp>
 #include <vector>
 

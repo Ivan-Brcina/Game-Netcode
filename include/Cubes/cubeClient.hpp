@@ -1,5 +1,5 @@
 #pragma once
-#include "../Socket-Packet/mySocket.hpp"
+#include "../Net/mySocket.hpp"
 #include "cubeGame.hpp"
 #include "../Rendering/cubeRenderer.hpp"
 
@@ -14,7 +14,8 @@ class Client {
 
 		uint32_t playerId_;
 		CubeGame game;
-		CubeRenderer renderer;
+
+		std::unique_ptr<CubeRenderer> renderer; //Should change all of these to unique pointers;
 
 		PacketSnapshot snapshot;
 

@@ -1,5 +1,5 @@
 #pragma once
-#include "../Socket-Packet/myPacket.hpp"
+#include "../Net/myPacket.hpp"
 #include "cubePlayer.hpp"
 #include <memory>
 #include <vector>

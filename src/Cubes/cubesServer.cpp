@@ -1,6 +1,6 @@
-#include "cubesServer.hpp"
-// #include "../Socket-Packet/mySerialization.hpp"
-#include "../Socket-Packet/myPacket.hpp"
+#include "../../include/Cubes/cubesServer.hpp"
+#include "../../include/Net/myPacket.hpp"
+
 #include <chrono>
 #include <system_error>
 #include <iostream>
@@ -11,7 +11,7 @@ Server::Server(const char* serverIPv4) : serverAddr(serverIPv4, 9000) {
 	try {
 		sock.open();
 		sock.bind(serverAddr);
-	} catch (std::system_error e) {
+	} catch (std::system_error& e) {
 		std::cerr<<e.what()<<std::endl;
 	}
 
@@ -49,7 +49,7 @@ void Server::connect() {
 			continue;
 		}
 
-		std::cout << "Server received the " << i << ". hello packet with id = " << helloPacket.getId() <<
+		std::cout << "Server received the " << i+1 << ". hello packet with id = " << helloPacket.getId() <<
 								 " and packet type = " << helloPacket.getType() << ", expected 4\n";
 	}
 	//Broadcasts the IDs back to all the connected players
@@ -101,6 +101,7 @@ bool Server::readInputs() {
 		} catch (bool wouldBlock) { //If there is nothing else to read, break
 			break;
 		}
+		std::cout << "Input read\n";
 
 		PacketInputs packet{};
 		packet.serializeData(rStream);

@@ -1,4 +1,4 @@
-#include "cubeGame.hpp"
+#include "../../include/Cubes/cubeGame.hpp"
 #include <iostream>
 #include <queue>
 

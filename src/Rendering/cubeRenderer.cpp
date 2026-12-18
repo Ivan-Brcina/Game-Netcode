@@ -1,13 +1,13 @@
-#include "cubeRenderer.hpp"
+#include "../../include/Rendering/cubeRenderer.hpp"
 #include <iostream>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 
 CubeRenderer::CubeRenderer() {
 	window_ = openGLinit();
-  shader_ = std::make_unique<Shader>(
-      "Rendering/shader.vert",
-      "Rendering/shader.frag");
+  	shader_ = std::make_unique<Shader>(
+      "build/shader.vert", //These paths are being copied next to the exe on build
+      "build/shader.frag");
 	meshGenerator_.createCube(cubeVAO_, cubeVBO_);
 	meshGenerator_.createPlane(planeVAO_, planeVBO_);
 	shader_->use();

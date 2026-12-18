@@ -1,6 +1,6 @@
 #pragma once
-#include "../Socket-Packet/mySocket.hpp"
-#include "../Socket-Packet/myPacket.hpp"
+#include "../Net/mySocket.hpp"
+#include "../Net/myPacket.hpp"
 #include "cubeGame.hpp"
 
 #include <queue>

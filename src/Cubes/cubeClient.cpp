@@ -1,4 +1,4 @@
-#include "cubeClient.hpp"
+#include "../../include/Cubes/cubeClient.hpp"
 #include <chrono>
 #include <iostream>
 
@@ -7,15 +7,19 @@ using namespace std::chrono;
 //Setting the port to 0 will 
 //choose a random free port while keeping
 //the desired ip address.
-Client::Client(const char* clientIPv4, const char* serverIPv4) : clientAddr(clientIPv4, 0), serverAddr(serverIPv4,9000) { 
+Client::Client(const char* clientIPv4, const char* serverIPv4) 
+	: serverAddr(serverIPv4,9000), clientAddr(clientIPv4, 0), sock(Socket()),
+	  wStream(WriteStream()), rStream(ReadStream()), playerId_(0), game(CubeGame()),
+	  snapshot(PacketSnapshot())  { 
 	try {
 		sock.open();
 		sock.bind(clientAddr);
-	} catch (std::system_error e) {
+	} catch (std::system_error& e) {
 		std::cerr<<e.what()<<std::endl;
 	}
 
 	connect();
+	renderer = std::make_unique<CubeRenderer>();
 }
 
 void Client::connect() {
@@ -24,9 +28,9 @@ void Client::connect() {
 
 	try {
 		sock.send(&serverAddr, wStream.getBuffer());
-	} catch(std::system_error e) {
+	} catch(std::system_error& e) {
 		std::cerr << e.what() << std::endl;
-	} catch(std::runtime_error e) {
+	} catch(std::runtime_error& e) {
 		std::cerr << e.what() << std::endl;
 	}
 
@@ -39,7 +43,7 @@ void Client::connect() {
 		sock.receive(&senderAddr, rStream.getBuffer());
 		if(senderAddr != serverAddr)
 			throw std::runtime_error("Client received a packet from the wrong address");
-	} catch(std::system_error e) {
+	} catch(std::system_error& e) {
 		std::cerr<<e.what()<<std::endl;
 	} 
 
@@ -50,7 +54,7 @@ void Client::connect() {
 }
 
 void Client::sendInputs() {
-	GLFWwindow* window = renderer.getWindow();
+	GLFWwindow* window = renderer->getWindow();
 	int keys[] = {GLFW_KEY_W, GLFW_KEY_A, GLFW_KEY_S, GLFW_KEY_D};
 	bool inputs[4];
 
@@ -63,9 +67,9 @@ void Client::sendInputs() {
 
 	try {
 		sock.send(&serverAddr, wStream.getBuffer());
-	} catch(std::system_error e) {
+	} catch(std::system_error& e) {
 		std::cerr << e.what() << std::endl;
-	} catch(std::runtime_error e) {
+	} catch(std::runtime_error& e) {
 		std::cerr << e.what() << std::endl;
 	}
 }
@@ -76,7 +80,7 @@ bool Client::receiveSnapshot() {
 	while(true) {
 		try {
 			sock.receive(nullptr, rStream.getBuffer());
-		} catch(std::system_error e) {
+		} catch(std::system_error& e) {
 			std::cerr<<e.what()<<std::endl;
 		} catch (bool wouldBlock) { //If there is nothing else to read, break
 			break;
@@ -101,8 +105,8 @@ void Client::run() {
 			accumulator += duration_cast<microseconds>(current - previous);
 			previous = current;
 
-			renderer.pollEvents();
-			if(glfwGetKey(renderer.getWindow(), GLFW_KEY_ESCAPE) == GLFW_PRESS) loop = false;
+			renderer->pollEvents();
+			if(glfwGetKey(renderer->getWindow(), GLFW_KEY_ESCAPE) == GLFW_PRESS) loop = false;
 
 			while(accumulator >= dt) {
 
@@ -119,7 +123,7 @@ void Client::run() {
 				accumulator -= dt;
 			}
 
-			renderer.render(this->game);
+			renderer->render(this->game);
 		}
 }
 

@@ -1,8 +1,6 @@
 #pragma once
 
-#include <netdb.h>
-#include <unistd.h>
-
+#include "platform.hpp"
 #include "myStream.hpp"
 
 #define MAXBUFFERSIZE 512
@@ -47,7 +45,7 @@ class Address {
 
 class Socket {
 	private:
-		int fd_ = 0;
+		socket_t fd_ = INVALID_SOCK;
 
 	public:
 		Socket() = default;

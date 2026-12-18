@@ -6,8 +6,8 @@
 #include <iostream> //debugging
 #include <vector>
 
-enum packetTypeEnum {
-	POSITION_PACKET,
+enum packetTypeEnum : uint32_t {
+	POSITION_PACKET = 0,
 	STATUS_PACKET,
 	INPUT_PACKET,
 	SNAP_PACKET,
@@ -147,6 +147,7 @@ class PacketSnapshot : public Packet {
 			serializeInt32(stream, this->packetType_);
 
 			if(Stream::isReading && (this->packetType_ != packetTypeEnum::SNAP_PACKET)) {
+				std::cout << "Server read this type : " << this->packetType_ << ", expected 3\n";
 				throw std::invalid_argument("Not a correct type of packet (Snapshot)");
 			}
 

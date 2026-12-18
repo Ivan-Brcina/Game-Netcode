@@ -1,5 +1,5 @@
 #include <glad/gl.h>
-#include "shaders.hpp"
+#include "../../include/Rendering/shaders.hpp"
 
 #include <stdexcept>
 #include <iostream>
