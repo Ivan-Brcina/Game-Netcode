@@ -4,10 +4,27 @@
 #include <chrono>
 #include <system_error>
 #include <iostream>
+#include <fstream>
 
 using namespace std::chrono;
 
-Server::Server(const char* serverIPv4) : serverAddr(serverIPv4, 9000) {
+//Necessary for reading from the json file
+void from_json(const nlohmann::json& j, ServerConfig& config) {
+	config.serverIp = j.value("IPv4", config.serverIp);
+	config.packetLossPercentage = j.value("packetLoss%", config.packetLossPercentage);
+	config.serverTickRate = j.value("tickRate", config.serverTickRate);
+}
+
+ServerConfig loadConfig(const std::string& path) {
+	std::ifstream configFile{path};
+	if(!configFile) 
+		throw std::runtime_error("Cannot open config file at path:" + path);
+	nlohmann::json j = nlohmann::json::parse(configFile);
+	return j.get<ServerConfig>();
+}
+
+
+Server::Server(const ServerConfig& sConfig) : config(sConfig), serverAddr(config.serverIp.c_str(), 9000) {
 	try {
 		sock.open();
 		sock.bind(serverAddr);
@@ -40,11 +57,11 @@ void Server::connect() {
 				throw std::runtime_error("Server received a non 0 id on connect()\n");
 			}
 
-		} catch(std::system_error e) {
+		} catch(std::system_error& e) {
 			std::cerr<<e.what()<<std::endl;
-		} catch(std::runtime_error e) {
+		} catch(std::runtime_error& e) {
 			std::cerr<<e.what()<<std::endl;
-		} catch(std::invalid_argument e) {
+		} catch(std::invalid_argument& e) {
 			std::cout<<e.what()<<std::endl;
 			continue;
 		}
@@ -61,9 +78,9 @@ void Server::connect() {
 		std::cout << startRunningPacket.getType() << "\n";
 		try {
 			sock.send(&client.second, wStream.getBuffer());
-		} catch(std::system_error e) {
+		} catch(std::system_error& e) {
 			std::cerr << e.what() << std::endl;
-		} catch(std::runtime_error e) {
+		} catch(std::runtime_error& e) {
 			std::cerr << e.what() << std::endl;
 		}
 
@@ -96,7 +113,7 @@ bool Server::readInputs() {
 
 		try {
 			sock.receive(&clientAddr, rStream.getBuffer());
-		} catch(std::system_error e) {
+		} catch(std::system_error& e) {
 			std::cerr<<e.what()<<std::endl;
 		} catch (bool wouldBlock) { //If there is nothing else to read, break
 			break;
@@ -155,15 +172,15 @@ void Server::sendSnapshot() {
 		snapshot.serializeData(wStream);
 		try {
 			sock.send(&client.second, wStream.getBuffer());
-		} catch(std::system_error e) {
+		} catch(std::system_error& e) {
 			std::cerr << e.what() << std::endl;
-		} catch(std::runtime_error e) {
+		} catch(std::runtime_error& e) {
 			std::cerr << e.what() << std::endl;
 		}
 	}
 }
 
-//This code makes sure the actual working loop happen 60 times a second.
+//This code makes sure the actual working loop happens 60 times a second.
 //This is implemtented by a simple time_point boundary that's offset each 
 //16667 microseconds. The client side is more standard with a proper accumulator system
 
@@ -177,7 +194,7 @@ void Server::sendSnapshot() {
 //Should I send snapshots only when the game state changes or literally always?
 //For now it'll be always
 
-//Should add a queue system for the inputs.
+//Should add a queue system for the inputs. //Done
 //
 void Server::run() {
     time_point<steady_clock> start = steady_clock::now();
@@ -202,10 +219,17 @@ void Server::run() {
 int main(int argc, char** argv) {
 	
 	if (argc != 2) {
-		std::cout << "Usage: cubesServer 192.168.1.90\n";
+		std::cout << "Usage: cubesServer serverConfig.json\n";
 		return 0;
 	}
-	std::string ipAddress{argv[1]};
-	Server server{ipAddress.c_str()};
-	server.run();
+
+	std::string configPath{argv[1]};
+
+	try {
+		ServerConfig config = loadConfig(configPath);
+		Server server{config};
+		server.run();
+	} catch (std::runtime_error& e) {
+		std::cout << "Error: " << e.what() << "\n";
+	}
 }

@@ -12,7 +12,7 @@
 struct Buffer {
 		char data_[BUFFERSIZE];
 		size_t size_ = BUFFERSIZE;
-		int index_ = 0;
+		unsigned int index_ = 0;
 	
 		void reset() { index_ = 0;}
 		char* getData() {return data_;}

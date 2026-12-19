@@ -6,8 +6,8 @@
 CubeRenderer::CubeRenderer() {
 	window_ = openGLinit();
   	shader_ = std::make_unique<Shader>(
-      "build/shader.vert", //These paths are being copied next to the exe on build
-      "build/shader.frag");
+      "shader.vert", // Are copied next to the exe on build by CMake
+      "shader.frag"); // Should eventually be embedded inside the exe maybe
 	meshGenerator_.createCube(cubeVAO_, cubeVBO_);
 	meshGenerator_.createPlane(planeVAO_, planeVBO_);
 	shader_->use();
@@ -44,7 +44,7 @@ GLFWwindow* CubeRenderer::openGLinit() {
   glfwWindowHint(GLFW_GREEN_BITS, mode->greenBits);
   glfwWindowHint(GLFW_REFRESH_RATE, mode->refreshRate);
 
-  GLFWwindow* window = glfwCreateWindow(mode->width, mode->height, "Cube Multiplayer Game", NULL, NULL);
+  GLFWwindow* window = glfwCreateWindow(500, 500, "Cube Multiplayer Game", NULL, NULL);
   glfwMakeContextCurrent(window); 
 
   glfwSwapInterval(1);

@@ -6,6 +6,8 @@
 #include <iostream> //debugging
 #include <vector>
 
+bool isValidPacket(uint32_t packetType);
+
 enum packetTypeEnum : uint32_t {
 	POSITION_PACKET = 0,
 	STATUS_PACKET,
@@ -35,59 +37,6 @@ class Packet {
 		virtual ~Packet() = default;
 
 };
-
-bool isValidPacket(uint32_t packetType);
-
-//These were just tests
-
-// class PacketPosition : public Packet {
-// 	private:
-// 		glm::vec3 position_;
-// 		glm::vec3 front_;
-// 	public:
-// 		PacketPosition() : Packet(packetTypeEnum::POSITION_PACKET) {}
-// 		PacketPosition(glm::vec3& position, glm::vec3& front);
-//
-// 		//Temporary for testing outputs
-// 		friend std::ostream& operator<<(std::ostream& out, const PacketPosition& packet);
-//
-// 		//Is responsible for for either writing or reading from the Streams 
-// 		template<typename Stream> void serializeData(Stream& stream) {
-//
-// 			serializeInt32(stream, this->packetType_);
-//
-// 			if(Stream::isReading && !isValidPacket(this->packetType_)) {
-// 				throw std::invalid_argument("Not a correct type of packet");
-// 			}
-//
-// 			serializeVec3(stream, this->position_);
-// 			serializeVec3(stream, this->front_);
-// 			stream.reset();
-// 		}
-// };
-//
-// class PacketStatus : public Packet{
-// 	private:
-// 		uint32_t health_;
-// 		uint32_t mana_;
-// 		uint32_t stamina_;
-// 	public:
-// 		PacketStatus() : Packet(packetTypeEnum::STATUS_PACKET) {}
-// 		PacketStatus(uint32_t health, uint32_t mana, uint32_t bullets);
-//
-// 		template<typename Stream> void serializeData(Stream& stream) {
-// 			serializeInt32(stream, this->packetType_);
-//
-// 			if(Stream::isReading && !isValidPacket(this->packetType_)) {
-// 				throw std::invalid_argument("Not a correct type of packet");
-// 			}
-//
-// 			serializeInt32(stream, this->health_);
-// 			serializeInt32(stream, this->mana_);
-// 			serializeInt32(stream, this->stamina_);
-// 			stream.reset();
-// 		}
-// };
 
 
 //This is going to be specialized to just handle four directional movement for the 

@@ -1,0 +1,16 @@
+{
+    "version" : "0.2.0",
+    "configurations": [
+        {
+            "name" : "Server",
+            "type" : "cppdbg",
+            "request" : "launch",
+            "program" : "${workspaceRoot}/build/windows-ucrt64/cubesServer.exe",
+            "args" : ["../../serverConfig.json"], //Horrible long term, should change to have all pathing consistent, right now 
+                                                  //the shaders are relying on windows-ucrt64 to be the cwd. 
+                                                  //I suspect this is an easy fix.
+            "cwd" : "${workspaceFolder}/build/windows-ucrt64",
+            "MIMode" : "gdb"
+        }
+    ]
+}

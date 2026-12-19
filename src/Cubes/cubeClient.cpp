@@ -92,7 +92,7 @@ bool Client::receiveSnapshot() {
 }
 
 //Here I am unsure as to how to actually do the timing right for client work and 
-//rendering work
+//rendering work. And I'm not exactly sure how glfw enforces vsync
 void Client::run() {
     time_point<steady_clock> previous = steady_clock::now();
 		auto dt = microseconds(16667); // 60fps

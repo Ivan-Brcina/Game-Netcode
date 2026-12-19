@@ -57,6 +57,7 @@ add_custom_command(TARGET cubeClient POST_BUILD
 # ---- Server ----
 add_executable(cubesServer src/Cubes/cubesServer.cpp)
 target_link_libraries(cubesServer PRIVATE cubes_common)
+target_include_directories(cubesServer PRIVATE include/nlohmann)
 
 # ---- Warnings (C++ only, so glad's gl.c stays quiet) ----
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
